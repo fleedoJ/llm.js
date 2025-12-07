@@ -125,12 +125,21 @@ export function keywordFilter(str: string, keywords: string[]): boolean {
   return true;
 }
 
+// Precompute environment flags to avoid recursion when both globals exist (e.g. Electron renderer).
+const hasWindow = typeof window !== "undefined";
+const hasProcess = typeof process !== "undefined";
+const hasElectron = hasProcess && !!(process as any).versions?.electron;
+
 export function isBrowser(): boolean {
-    return typeof window !== 'undefined' && !isNode();
+    return hasWindow && !hasElectron;
 }
 
 export function isNode(): boolean {
-    return typeof process !== 'undefined' && !isBrowser();
+    return hasProcess && !hasElectron;
+}
+
+export function isElectron(): boolean {
+    return hasElectron;
 }
 
 export function apiKeys() {
